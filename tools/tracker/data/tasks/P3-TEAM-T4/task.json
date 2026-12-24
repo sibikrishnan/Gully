@@ -23,7 +23,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-delete-controller.test.ts",
+          "path": "services/backend/tests/unit/team-delete-controller.test.ts",
           "status": "not_created",
           "testCount": 11,
           "estimatedDuration": "25 seconds"
@@ -55,7 +55,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts"
+            "services/backend/src/services/team-service/controllers/team.controller.ts"
           ]
         }
       },
@@ -66,7 +66,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-delete-authorization.test.ts",
+          "path": "services/backend/tests/unit/team-delete-authorization.test.ts",
           "status": "not_created",
           "testCount": 8,
           "estimatedDuration": "15 seconds"
@@ -93,7 +93,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts"
+            "services/backend/src/services/team-service/controllers/team.controller.ts"
           ]
         }
       },
@@ -104,7 +104,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/integration/team-delete-database.test.ts",
+          "path": "services/backend/tests/integration/team-delete-database.test.ts",
           "status": "not_created",
           "testCount": 12,
           "estimatedDuration": "40 seconds"
@@ -136,7 +136,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts"
+            "services/backend/src/services/team-service/repositories/team.repository.ts"
           ]
         },
         "dependsOn": []
@@ -148,7 +148,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/integration/team-delete-route.test.ts",
+          "path": "services/backend/tests/integration/team-delete-route.test.ts",
           "status": "not_created",
           "testCount": 9,
           "estimatedDuration": "30 seconds"
@@ -177,7 +177,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts"
+            "services/backend/src/services/team-service/routes/team.routes.ts"
           ]
         },
         "dependsOn": ["team-delete.unit.authorization"]
@@ -189,7 +189,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/e2e/team-delete-flow.test.ts",
+          "path": "services/backend/tests/e2e/team-delete-flow.test.ts",
           "status": "not_created",
           "testCount": 9,
           "estimatedDuration": "60 seconds"
@@ -216,7 +216,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/"
+            "services/backend/src/services/team-service/"
           ]
         },
         "dependsOn": ["team-delete.integration.route", "team-delete.integration.database"]
@@ -228,7 +228,7 @@
         "required": true,
         "priority": "medium",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/regression/team-delete-regression.test.ts",
+          "path": "services/backend/tests/regression/team-delete-regression.test.ts",
           "status": "not_created",
           "testCount": 5,
           "estimatedDuration": "25 seconds"
@@ -251,7 +251,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/"
+            "services/backend/src/services/team-service/"
           ]
         },
         "dependsOn": ["team-delete.e2e"]
@@ -261,9 +261,9 @@
       "enabled": true,
       "minimumPercentage": 90,
       "criticalFiles": [
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts"
+        "services/backend/src/services/team-service/controllers/team.controller.ts",
+        "services/backend/src/services/team-service/repositories/team.repository.ts",
+        "services/backend/src/services/team-service/routes/team.routes.ts"
       ]
     },
     "successCriteria": {
@@ -292,9 +292,9 @@
   },
   "context": {
     "relevantFiles": [
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts"
+      "services/backend/src/services/team-service/controllers/team.controller.ts",
+      "services/backend/src/services/team-service/routes/team.routes.ts",
+      "services/backend/src/services/team-service/repositories/team.repository.ts"
     ],
     "keyFindings": [
       "Only captain can delete team (403 for others)",

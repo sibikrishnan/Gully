@@ -23,7 +23,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-create-controller.test.ts",
+          "path": "services/backend/tests/unit/team-create-controller.test.ts",
           "status": "not_created",
           "testCount": 14,
           "estimatedDuration": "30 seconds"
@@ -58,7 +58,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts"
+            "services/backend/src/services/team-service/controllers/team.controller.ts"
           ]
         }
       },
@@ -69,7 +69,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-create-validation.test.ts",
+          "path": "services/backend/tests/unit/team-create-validation.test.ts",
           "status": "not_created",
           "testCount": 11,
           "estimatedDuration": "20 seconds"
@@ -100,7 +100,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/schemas/team.schema.ts"
+            "services/backend/src/services/team-service/schemas/team.schema.ts"
           ]
         }
       },
@@ -111,7 +111,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-captain-assignment.test.ts",
+          "path": "services/backend/tests/unit/team-captain-assignment.test.ts",
           "status": "not_created",
           "testCount": 9,
           "estimatedDuration": "20 seconds"
@@ -140,7 +140,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/services/team-member.service.ts"
+            "services/backend/src/services/team-service/services/team-member.service.ts"
           ]
         }
       },
@@ -151,7 +151,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-create-authorization.test.ts",
+          "path": "services/backend/tests/unit/team-create-authorization.test.ts",
           "status": "not_created",
           "testCount": 8,
           "estimatedDuration": "20 seconds"
@@ -178,7 +178,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/middleware/team-auth.middleware.ts"
+            "services/backend/src/services/team-service/middleware/team-auth.middleware.ts"
           ]
         }
       },
@@ -189,7 +189,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/integration/team-create-database.test.ts",
+          "path": "services/backend/tests/integration/team-create-database.test.ts",
           "status": "not_created",
           "testCount": 12,
           "estimatedDuration": "45 seconds"
@@ -222,7 +222,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts"
+            "services/backend/src/services/team-service/repositories/team.repository.ts"
           ]
         },
         "dependsOn": []
@@ -234,7 +234,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/integration/team-create-route.test.ts",
+          "path": "services/backend/tests/integration/team-create-route.test.ts",
           "status": "not_created",
           "testCount": 10,
           "estimatedDuration": "35 seconds"
@@ -264,7 +264,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts"
+            "services/backend/src/services/team-service/routes/team.routes.ts"
           ]
         },
         "dependsOn": ["team-create.unit.authorization"]
@@ -276,7 +276,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/e2e/team-create-flow.test.ts",
+          "path": "services/backend/tests/e2e/team-create-flow.test.ts",
           "status": "not_created",
           "testCount": 8,
           "estimatedDuration": "50 seconds"
@@ -302,7 +302,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/"
+            "services/backend/src/services/team-service/"
           ]
         },
         "dependsOn": ["team-create.integration.route", "team-create.integration.database"]
@@ -314,7 +314,7 @@
         "required": true,
         "priority": "medium",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/regression/team-create-regression.test.ts",
+          "path": "services/backend/tests/regression/team-create-regression.test.ts",
           "status": "not_created",
           "testCount": 5,
           "estimatedDuration": "25 seconds"
@@ -337,7 +337,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/"
+            "services/backend/src/services/team-service/"
           ]
         },
         "dependsOn": ["team-create.e2e"]
@@ -347,9 +347,9 @@
       "enabled": true,
       "minimumPercentage": 90,
       "criticalFiles": [
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/services/team-member.service.ts"
+        "services/backend/src/services/team-service/controllers/team.controller.ts",
+        "services/backend/src/services/team-service/repositories/team.repository.ts",
+        "services/backend/src/services/team-service/services/team-member.service.ts"
       ]
     },
     "successCriteria": {
@@ -380,10 +380,10 @@
   },
   "context": {
     "relevantFiles": [
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/schemas/team.schema.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/services/team-member.service.ts"
+      "services/backend/src/services/team-service/controllers/team.controller.ts",
+      "services/backend/src/services/team-service/repositories/team.repository.ts",
+      "services/backend/src/services/team-service/schemas/team.schema.ts",
+      "services/backend/src/services/team-service/services/team-member.service.ts"
     ],
     "keyFindings": [
       "Creator automatically becomes team captain",
