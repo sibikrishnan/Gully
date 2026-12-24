@@ -7,11 +7,27 @@
 import request from 'supertest';
 import app from '../../src/app';
 import db from '../../src/shared/database/connection';
+import { generateAccessToken } from '../../src/shared/utils/jwt.utils';
 
 describe('GET /api/users/search Route', () => {
   let testUserIds: number[] = [];
+  let viewerId: number;
+  let authHeader: string;
 
   beforeAll(async () => {
+    // Search needs a logged-in user. The viewer matches none of the searches below.
+    const [viewer] = await db('users')
+      .insert({
+        email: 'route_viewer@example.com',
+        password_hash: 'hash123',
+        username: 'route_viewer',
+        skill_level: 'expert',
+        status: 'active',
+      })
+      .returning('*');
+    viewerId = viewer.id;
+    authHeader = `Bearer ${generateAccessToken(viewer)}`;
+
     // Insert test users with varied data for search testing
     const users = await db('users')
       .insert([
@@ -65,7 +81,7 @@ describe('GET /api/users/search Route', () => {
     // Cleanup: delete user_sports entries
     await db('user_sports').whereIn('user_id', testUserIds).del();
     // Cleanup: delete test users
-    await db('users').whereIn('id', testUserIds).del();
+    await db('users').whereIn('id', [...testUserIds, viewerId]).del();
     await db.destroy();
   });
 
@@ -77,6 +93,7 @@ describe('GET /api/users/search Route', () => {
     it('should return 200 with results array and pagination metadata', async () => {
       const response = await request(app)
         .get('/api/users/search')
+        .set('Authorization', authHeader)
         .query({ query: 'john' });
 
       expect(response.status).toBe(200);
@@ -96,6 +113,7 @@ describe('GET /api/users/search Route', () => {
     it('should return filtered results when location filter applied', async () => {
       const response = await request(app)
         .get('/api/users/search')
+        .set('Authorization', authHeader)
         .query({ location_city: 'New York' });
 
       expect(response.status).toBe(200);
@@ -116,6 +134,7 @@ describe('GET /api/users/search Route', () => {
     it('should return 400 when limit exceeds maximum (100)', async () => {
       const response = await request(app)
         .get('/api/users/search')
+        .set('Authorization', authHeader)
         .query({ limit: 200 });
 
       expect(response.status).toBe(400);
@@ -132,6 +151,7 @@ describe('GET /api/users/search Route', () => {
     it('should return 400 when skill_level is invalid', async () => {
       const response = await request(app)
         .get('/api/users/search')
+        .set('Authorization', authHeader)
         .query({ skill_level: 'invalid_level' });
 
       expect(response.status).toBe(400);
@@ -148,6 +168,7 @@ describe('GET /api/users/search Route', () => {
     it('should include X-Total-Count header with total results', async () => {
       const response = await request(app)
         .get('/api/users/search')
+        .set('Authorization', authHeader)
         .query({ query: '' });
 
       expect(response.status).toBe(200);
@@ -162,6 +183,7 @@ describe('GET /api/users/search Route', () => {
     it('should include Link header for next page when hasMore is true', async () => {
       const response = await request(app)
         .get('/api/users/search')
+        .set('Authorization', authHeader)
         .query({ limit: 1, offset: 0 });
 
       expect(response.status).toBe(200);
@@ -187,6 +209,7 @@ describe('GET /api/users/search Route', () => {
 
       const response = await request(app)
         .get('/api/users/search')
+        .set('Authorization', authHeader)
         .query({ query: 'test' });
 
       // Verify rate limit headers are present (indicating middleware is active)
@@ -201,11 +224,40 @@ describe('GET /api/users/search Route', () => {
     it('should include rate limit headers in response', async () => {
       const response = await request(app)
         .get('/api/users/search')
+        .set('Authorization', authHeader)
         .query({ query: 'test' });
 
       expect(response.headers).toHaveProperty('x-ratelimit-limit');
       expect(response.headers).toHaveProperty('x-ratelimit-remaining');
       expect(response.headers).toHaveProperty('x-ratelimit-reset');
+    });
+  });
+
+  describe('Privacy', () => {
+    it('should return 401 without a token', async () => {
+      const response = await request(app)
+        .get('/api/users/search')
+        .query({ query: 'john' });
+
+      expect(response.status).toBe(401);
+      expect(response.body).not.toHaveProperty('data');
+    });
+
+    it('should not expose contact details or coordinates of other users', async () => {
+      for (const query of [{ query: 'john' }, { query: 'john', sport: 'pickleball' }]) {
+        const response = await request(app)
+          .get('/api/users/search')
+          .set('Authorization', authHeader)
+          .query(query);
+
+        expect(response.status).toBe(200);
+        expect(response.body.data.length).toBeGreaterThan(0);
+        for (const user of response.body.data) {
+          for (const field of ['email', 'phone_number', 'location_lat', 'location_lng', 'password_hash']) {
+            expect(user).not.toHaveProperty(field);
+          }
+        }
+      }
     });
   });
 });
