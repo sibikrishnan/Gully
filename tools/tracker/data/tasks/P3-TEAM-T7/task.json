@@ -23,7 +23,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-search-controller.test.ts",
+          "path": "services/backend/tests/unit/team-search-controller.test.ts",
           "status": "not_created",
           "testCount": 16,
           "estimatedDuration": "35 seconds"
@@ -62,7 +62,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team-search.controller.ts"
+            "services/backend/src/services/team-service/controllers/team-search.controller.ts"
           ]
         }
       },
@@ -73,7 +73,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-search-validation.test.ts",
+          "path": "services/backend/tests/unit/team-search-validation.test.ts",
           "status": "not_created",
           "testCount": 14,
           "estimatedDuration": "25 seconds"
@@ -108,7 +108,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/schemas/team-search.schema.ts"
+            "services/backend/src/services/team-service/schemas/team-search.schema.ts"
           ]
         }
       },
@@ -119,7 +119,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/integration/team-search-database.test.ts",
+          "path": "services/backend/tests/integration/team-search-database.test.ts",
           "status": "not_created",
           "testCount": 18,
           "estimatedDuration": "50 seconds"
@@ -159,7 +159,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team-search.repository.ts"
+            "services/backend/src/services/team-service/repositories/team-search.repository.ts"
           ]
         },
         "dependsOn": []
@@ -171,7 +171,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/integration/team-search-route.test.ts",
+          "path": "services/backend/tests/integration/team-search-route.test.ts",
           "status": "not_created",
           "testCount": 13,
           "estimatedDuration": "40 seconds"
@@ -205,7 +205,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts"
+            "services/backend/src/services/team-service/routes/team.routes.ts"
           ]
         },
         "dependsOn": []
@@ -217,7 +217,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/e2e/team-search-flow.test.ts",
+          "path": "services/backend/tests/e2e/team-search-flow.test.ts",
           "status": "not_created",
           "testCount": 12,
           "estimatedDuration": "70 seconds"
@@ -247,7 +247,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/"
+            "services/backend/src/services/team-service/"
           ]
         },
         "dependsOn": ["team-search.integration.route", "team-search.integration.database"]
@@ -259,7 +259,7 @@
         "required": true,
         "priority": "medium",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/regression/team-search-regression.test.ts",
+          "path": "services/backend/tests/regression/team-search-regression.test.ts",
           "status": "not_created",
           "testCount": 5,
           "estimatedDuration": "25 seconds"
@@ -282,7 +282,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/"
+            "services/backend/src/services/team-service/"
           ]
         },
         "dependsOn": ["team-search.e2e"]
@@ -294,7 +294,7 @@
         "required": false,
         "priority": "low",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/performance/team-search-load.test.ts",
+          "path": "services/backend/tests/performance/team-search-load.test.ts",
           "status": "not_created",
           "testCount": 5,
           "estimatedDuration": "120 seconds"
@@ -325,10 +325,10 @@
       "enabled": true,
       "minimumPercentage": 90,
       "criticalFiles": [
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team-search.controller.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team-search.repository.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/schemas/team-search.schema.ts"
+        "services/backend/src/services/team-service/controllers/team-search.controller.ts",
+        "services/backend/src/services/team-service/repositories/team-search.repository.ts",
+        "services/backend/src/services/team-service/routes/team.routes.ts",
+        "services/backend/src/services/team-service/schemas/team-search.schema.ts"
       ]
     },
     "successCriteria": {
@@ -357,10 +357,10 @@
   },
   "context": {
     "relevantFiles": [
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team-search.controller.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team-search.repository.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/schemas/team-search.schema.ts"
+      "services/backend/src/services/team-service/controllers/team-search.controller.ts",
+      "services/backend/src/services/team-service/routes/team.routes.ts",
+      "services/backend/src/services/team-service/repositories/team-search.repository.ts",
+      "services/backend/src/services/team-service/schemas/team-search.schema.ts"
     ],
     "keyFindings": [
       "Query params: sport, location, is_public, limit, offset",

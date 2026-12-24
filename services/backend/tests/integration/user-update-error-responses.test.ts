@@ -78,7 +78,7 @@ describe('PATCH /api/users/:id Error Response Formatting', () => {
       // Generate expired token (expired 1 hour ago)
       const expiredToken = jwt.sign(
         { userId: testUserId1 },
-        process.env.JWT_SECRET || 'test-secret',
+        process.env.JWT_SECRET || 'your-secret-key-change-in-production',
         { expiresIn: '-1h' }
       );
 
@@ -137,7 +137,7 @@ describe('PATCH /api/users/:id Error Response Formatting', () => {
       const nonExistentUserId = 999999;
       const fakeToken = jwt.sign(
         { userId: nonExistentUserId },
-        process.env.JWT_SECRET || 'test-secret',
+        process.env.JWT_SECRET || 'your-secret-key-change-in-production',
         { expiresIn: '1h' }
       );
 

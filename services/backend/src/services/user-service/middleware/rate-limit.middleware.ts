@@ -23,7 +23,7 @@ const rateLimitStore = new Map<string, RateLimitEntry>();
 /**
  * Cleanup expired entries every 5 minutes to prevent memory leaks
  */
-setInterval(() => {
+const cleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of rateLimitStore.entries()) {
     if (entry.resetTime < now) {
@@ -31,6 +31,7 @@ setInterval(() => {
     }
   }
 }, 5 * 60 * 1000);
+cleanupTimer.unref();
 
 /**
  * Creates an Express middleware that enforces a per-client-IP rate limit.

@@ -23,7 +23,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-update-controller.test.ts",
+          "path": "services/backend/tests/unit/team-update-controller.test.ts",
           "status": "not_created",
           "testCount": 14,
           "estimatedDuration": "30 seconds"
@@ -58,7 +58,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts"
+            "services/backend/src/services/team-service/controllers/team.controller.ts"
           ]
         }
       },
@@ -69,7 +69,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-update-validation.test.ts",
+          "path": "services/backend/tests/unit/team-update-validation.test.ts",
           "status": "not_created",
           "testCount": 12,
           "estimatedDuration": "20 seconds"
@@ -102,7 +102,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/schemas/team.schema.ts"
+            "services/backend/src/services/team-service/schemas/team.schema.ts"
           ]
         }
       },
@@ -113,7 +113,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/unit/team-update-authorization.test.ts",
+          "path": "services/backend/tests/unit/team-update-authorization.test.ts",
           "status": "not_created",
           "testCount": 9,
           "estimatedDuration": "20 seconds"
@@ -142,7 +142,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts"
+            "services/backend/src/services/team-service/controllers/team.controller.ts"
           ]
         }
       },
@@ -153,7 +153,7 @@
         "required": true,
         "priority": "critical",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/integration/team-update-database.test.ts",
+          "path": "services/backend/tests/integration/team-update-database.test.ts",
           "status": "not_created",
           "testCount": 13,
           "estimatedDuration": "40 seconds"
@@ -186,7 +186,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts"
+            "services/backend/src/services/team-service/repositories/team.repository.ts"
           ]
         },
         "dependsOn": []
@@ -198,7 +198,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/integration/team-update-route.test.ts",
+          "path": "services/backend/tests/integration/team-update-route.test.ts",
           "status": "not_created",
           "testCount": 11,
           "estimatedDuration": "35 seconds"
@@ -229,7 +229,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts"
+            "services/backend/src/services/team-service/routes/team.routes.ts"
           ]
         },
         "dependsOn": ["team-patch.unit.authorization"]
@@ -241,7 +241,7 @@
         "required": true,
         "priority": "high",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/e2e/team-update-flow.test.ts",
+          "path": "services/backend/tests/e2e/team-update-flow.test.ts",
           "status": "not_created",
           "testCount": 10,
           "estimatedDuration": "60 seconds"
@@ -269,7 +269,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/"
+            "services/backend/src/services/team-service/"
           ]
         },
         "dependsOn": ["team-patch.integration.route", "team-patch.integration.database"]
@@ -281,7 +281,7 @@
         "required": true,
         "priority": "medium",
         "testFile": {
-          "path": "/Users/sibikrishnan/Documents/Gully/backend/tests/regression/team-update-regression.test.ts",
+          "path": "services/backend/tests/regression/team-update-regression.test.ts",
           "status": "not_created",
           "testCount": 5,
           "estimatedDuration": "25 seconds"
@@ -305,7 +305,7 @@
         "skipConditions": {
           "ifTrusted": false,
           "unlessFileChanged": [
-            "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/"
+            "services/backend/src/services/team-service/"
           ]
         },
         "dependsOn": ["team-patch.e2e"]
@@ -315,10 +315,10 @@
       "enabled": true,
       "minimumPercentage": 90,
       "criticalFiles": [
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts",
-        "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/schemas/team.schema.ts"
+        "services/backend/src/services/team-service/controllers/team.controller.ts",
+        "services/backend/src/services/team-service/repositories/team.repository.ts",
+        "services/backend/src/services/team-service/routes/team.routes.ts",
+        "services/backend/src/services/team-service/schemas/team.schema.ts"
       ]
     },
     "successCriteria": {
@@ -348,10 +348,10 @@
   },
   "context": {
     "relevantFiles": [
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/controllers/team.controller.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/routes/team.routes.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/repositories/team.repository.ts",
-      "/Users/sibikrishnan/Documents/Gully/backend/src/services/team-service/schemas/team.schema.ts"
+      "services/backend/src/services/team-service/controllers/team.controller.ts",
+      "services/backend/src/services/team-service/routes/team.routes.ts",
+      "services/backend/src/services/team-service/repositories/team.repository.ts",
+      "services/backend/src/services/team-service/schemas/team.schema.ts"
     ],
     "keyFindings": [
       "Only captain can update team (403 for non-captains)",
