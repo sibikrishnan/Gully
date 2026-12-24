@@ -23,7 +23,7 @@ export class UserCleanupService {
       // Only initialize if Redis config exists and module is available
       if (process.env.REDIS_URL) {
         // Dynamically import redis (optional dependency)
-        // @ts-ignore - Redis is an optional dependency
+        // @ts-expect-error -- Redis is an optional dependency, not installed
         const { createClient } = await import('redis');
 
         this.redisClient = createClient({

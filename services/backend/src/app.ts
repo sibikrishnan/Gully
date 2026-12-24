@@ -59,7 +59,7 @@ export function createApp(): Express {
       const dbConnected = await checkDatabaseConnection();
 
       // Check Redis connection (if configured)
-      let redisStatus = {
+      const redisStatus = {
         connected: false,
         available: false,
       };
