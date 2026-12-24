@@ -7,9 +7,27 @@
 import request from 'supertest';
 import app from '../../src/app';
 import db from '../../src/shared/database/connection';
+import { generateAccessToken } from '../../src/shared/utils/jwt.utils';
 
 describe('User Search E2E Flow', () => {
   let testUserIds: number[] = [];
+  let viewerId: number;
+  let authHeader: string;
+
+  beforeAll(async () => {
+    // Search needs a logged-in user. The viewer matches none of the searches below.
+    const [viewer] = await db('users')
+      .insert({
+        email: 'e2e_viewer@example.com',
+        password_hash: 'hash123',
+        username: 'e2e_viewer',
+        skill_level: 'expert',
+        status: 'active',
+      })
+      .returning('*');
+    viewerId = viewer.id;
+    authHeader = `Bearer ${generateAccessToken(viewer)}`;
+  });
 
   /**
    * Helper: Create test user with specified data
@@ -80,7 +98,10 @@ describe('User Search E2E Flow', () => {
     limit?: number;
     offset?: number;
   }) {
-    return request(app).get('/api/users/search').query(params);
+    return request(app)
+      .get('/api/users/search')
+      .set('Authorization', authHeader)
+      .query(params);
   }
 
   afterEach(async () => {
@@ -94,6 +115,7 @@ describe('User Search E2E Flow', () => {
   });
 
   afterAll(async () => {
+    await db('users').where('id', viewerId).del();
     await db.destroy();
   });
 

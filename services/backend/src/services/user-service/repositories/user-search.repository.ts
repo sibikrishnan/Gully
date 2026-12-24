@@ -38,17 +38,14 @@ export class UserSearchRepository {
     pagination: PaginationParams
   ): Promise<Omit<User, 'password_hash'>[]> {
     try {
-      // Build base query
+      // Build base query. Contact details and exact coordinates are never selected:
+      // search results describe other people.
       let query = db('users')
         .select(
           'users.id',
-          'users.email',
           'users.username',
           'users.full_name',
-          'users.phone_number',
           'users.skill_level',
-          'users.location_lat',
-          'users.location_lng',
           'users.location_name',
           'users.preferred_radius_km',
           'users.profile_image_url',
@@ -84,13 +81,9 @@ export class UserSearchRepository {
           .whereIn('user_sports.sport_name', filters.sport)
           .groupBy(
             'users.id',
-            'users.email',
             'users.username',
             'users.full_name',
-            'users.phone_number',
             'users.skill_level',
-            'users.location_lat',
-            'users.location_lng',
             'users.location_name',
             'users.preferred_radius_km',
             'users.profile_image_url',

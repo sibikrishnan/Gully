@@ -8,6 +8,7 @@ import { searchUsers } from '../controllers/user-search.controller';
 import { validateRequest } from '../../../shared/middleware/validation.middleware';
 import { searchParamsSchema } from '../schemas/user-search.schema';
 import { searchRateLimiter } from '../middleware/rate-limit.middleware';
+import { requireAuth } from '../../../shared/middleware/auth.middleware';
 
 const router = Router();
 
@@ -25,8 +26,9 @@ const router = Router();
  *
  * Middleware chain:
  * 1. Rate limiter: 100 requests per 15 minutes per IP
- * 2. Query validation: Validates query parameters against searchParamsSchema
- * 3. Controller: Processes request and returns results
+ * 2. Authentication: Requires a valid access token
+ * 3. Query validation: Validates query parameters against searchParamsSchema
+ * 4. Controller: Processes request and returns results
  *
  * Response:
  * - 200: Success with results array and pagination metadata
@@ -44,6 +46,7 @@ const router = Router();
 router.get(
   '/search',
   searchRateLimiter,
+  requireAuth,
   validateRequest({ query: searchParamsSchema }),
   searchUsers
 );
