@@ -72,6 +72,8 @@ const config: { [key: string]: Knex.Config } = {
       tableName: 'knex_migrations',
       directory: path.join(__dirname, 'src/shared/database/migrations'),
       extension: 'ts',
+      // .ts from source, .js from the build (which also holds .d.ts files knex must skip)
+      loadExtensions: [path.extname(__filename)],
     },
     seeds: {
       directory: path.join(__dirname, 'src/shared/database/seeds'),

@@ -1,0 +1,3 @@
+# How Coder Bee treats this project's repo.
+# remote = "none": strictly local. No git remote, no push; a finished run comes back as a local review branch bee/<id>.
+remote = "none"
