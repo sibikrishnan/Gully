@@ -60,12 +60,10 @@
 
 ### Claude Code Setup
 - **Claude Config:** [.claude/.claude.md](.claude/.claude.md)
-- **Context Map:** [CONTEXT_MAP.md](CONTEXT_MAP.md) (on-demand context loading via ctx skill)
 - **Context Sections:** [docs/context/](docs/context/) (database, arch, mvp, workflow)
 - **Agents:** [.claude/agents/](.claude/agents/)
 - **Commands:** [.claude/commands/](.claude/commands/)
 - **Hooks:** [.claude/hooks/](.claude/hooks/)
-- **Skills:** [.claude/skills/](.claude/skills/)
 
 ### Project Config
 - **Package.json:** [services/backend/package.json](services/backend/package.json)

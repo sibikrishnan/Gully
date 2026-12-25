@@ -32,7 +32,6 @@ All budgets defined in: `.claude/FILE_BUDGETS.json`
 |--------------|-----------|--------|---------|---------|
 | `.claude/commands/*.md` | 30 | 90 | strict | Logic + brief help only |
 | `.claude/agents/*.md` | 150 | 450 | strict | Operational instructions only |
-| `.claude/skills/*.md` | 100 | 300 | strict | Validation logic only |
 | `.claude/hooks/*.md` | 50 | 150 | strict | Hook logic only |
 | `.claude/CLAUDE.md` | 200 | 600 | strict | Core project context |
 | `docs/sessions/*.md` | 50 | 150 | strict | Condensed session logs |
@@ -298,5 +297,4 @@ find .claude -name "*.md" -exec wc -l {} + | awk '{sum+=$1} END {print sum*3 " t
 
 - `.claude/FILE_BUDGETS.json` - Complete budget configuration
 - `.claude/hooks/pre-tool-use.sh` - Enforcement hook implementation
-- `.claude/skills/budget-checker.md` - Budget validation skill
 - `CLAUDE.md` - File budget enforcement quick reference

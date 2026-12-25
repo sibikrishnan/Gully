@@ -24,12 +24,6 @@
       "tokens": 150,
       "enforce": "strict"
     },
-    ".claude/skills/**/*.md": {
-      "max_lines": 100,
-      "purpose": "Skill validation logic - concise operational instructions (no verbose docs/examples)",
-      "tokens": 300,
-      "enforce": "strict"
-    },
     "docs/schemas/*.md": {
       "max_lines": 150,
       "purpose": "Schema definition + validation rules",
@@ -190,7 +184,7 @@
     "strict": {
       "description": "BLOCK write if over budget - these files load every session",
       "action": "Reject write, show budget violation, suggest condensing or moving to docs/",
-      "applies_to": ".claude/* files (agents, commands, hooks, skills)"
+      "applies_to": ".claude/* files (agents, commands, hooks)"
     },
     "warn": {
       "description": "WARN if over budget - on-demand files, less critical",
@@ -202,18 +196,6 @@
       "action": "No validation performed",
       "applies_to": "docs/archives/**"
     }
-  },
-  "skill_integration": {
-    "skill_name": "budget-checker",
-    "location": ".claude/skills/budget-checker.md",
-    "usage": "ALWAYS invoke before Write/Edit on .claude/* or docs/* files",
-    "workflow": [
-      "1. Skill validates file path against budgets",
-      "2. Counts lines in proposed content",
-      "3. If strict + over budget → BLOCK with error message",
-      "4. If warn + over budget → WARN but allow",
-      "5. Suggests condensing strategies if needed"
-    ]
   },
   "condensing_strategies": {
     "commands": [
