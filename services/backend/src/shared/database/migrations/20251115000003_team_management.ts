@@ -20,9 +20,11 @@ export async function up(knex: Knex): Promise<void> {
 }
 
 export async function down(knex: Knex): Promise<void> {
+  // Dropping deleted_at would expose archived teams and could violate the old unique constraint.
+  if (await knex('teams').whereNotNull('deleted_at').first('id')) {
+    throw new Error('Resolve archived teams before rolling back team management');
+  }
   await knex.schema.dropTable('team_invitations');
-  // The old schema cannot represent archived teams with reused names.
-  await knex('teams').whereNotNull('deleted_at').delete();
   await knex.schema.alterTable('teams', table => {
     table.dropColumns('max_members', 'deleted_at');
     table.unique(['sport_name', 'name']);
