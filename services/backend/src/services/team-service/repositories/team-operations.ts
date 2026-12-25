@@ -8,10 +8,20 @@ export async function lockActiveUser(trx: Knex.Transaction, id: number) {
 }
 
 // All roster changes and capacity checks serialize on the same team row.
-export async function lockTeam(trx: Knex.Transaction, id: string, captainId?: number) {
-  const team = await trx('teams').where({ id }).whereNull('deleted_at').forUpdate().first();
+export async function lockTeam(
+  trx: Knex.Transaction, id: string, actor: number, access: 'read' | 'captain' | 'member' | 'invitation' = 'captain'
+) {
+  const query = trx('teams').where({ id }).whereNull('deleted_at');
+  const team = await (access === 'read' ? query.forShare() : query.forUpdate()).first();
   if (!team) throw new AppError('Team not found', 404);
-  if (captainId !== undefined && team.captain_id !== captainId) {
+  if (!team.is_public && team.captain_id !== actor && access !== 'invitation') {
+    const key = { team_id: id, user_id: actor };
+    const member = await trx('team_members').where(key).first('id');
+    if (!member && !await trx('team_invitations').where({ ...key, status: 'pending' }).first('id')) {
+      throw new AppError('Team not found', 404);
+    }
+  }
+  if (access === 'captain' && team.captain_id !== actor) {
     throw new AppError('Captain required', 403);
   }
   return team;

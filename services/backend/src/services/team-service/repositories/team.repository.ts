@@ -27,17 +27,11 @@ export class TeamRepository {
 
   async getTeam(id: string, userId: number) {
     return db.transaction(async trx => {
-      const team = await trx('teams').where({ id }).whereNull('deleted_at').forShare().first();
-      if (!team) throw new AppError('Team not found', 404);
+      const team = await lockTeam(trx, id, userId, 'read');
       const members = await trx('team_members as m').join('users as u', 'u.id', 'm.user_id')
         .where('m.team_id', id).orderBy(['m.joined_at', 'm.user_id'])
         .select('m.user_id', 'm.role', 'm.joined_at', 'u.username', 'u.full_name',
           'u.profile_image_url', 'u.skill_level');
-      if (!team.is_public && !members.some(member => member.user_id === userId)) {
-        const invite = await trx('team_invitations')
-          .where({ team_id: id, user_id: userId, status: 'pending' }).first('id');
-        if (!invite) throw new AppError('Team not found', 404);
-      }
       return { team, members };
     });
   }
@@ -74,7 +68,7 @@ export class TeamRepository {
 
   async removeMember(id: string, actor: number, target: number) {
     await db.transaction(async trx => {
-      const team = await lockTeam(trx, id);
+      const team = await lockTeam(trx, id, actor, 'member');
       if (actor !== target && actor !== team.captain_id) throw new AppError('Captain required', 403);
       if (target === team.captain_id) throw new AppError('Transfer captaincy before leaving', 409);
       const removed = await trx('team_members').where({ team_id: id, user_id: target }).del();

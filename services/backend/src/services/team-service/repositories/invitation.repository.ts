@@ -29,7 +29,7 @@ export class InvitationRepository {
       await lockActiveUser(trx, userId);
       const invite = await trx('team_invitations').where({ id }).first();
       if (!invite) throw new AppError('Invitation not found', 404);
-      const team = await lockTeam(trx, invite.team_id);
+      const team = await lockTeam(trx, invite.team_id, userId, 'invitation');
       if (invite.user_id !== userId) throw new AppError('Only the invited user can respond', 403);
 
       // Recheck pending status after waiting for the team lock. A full team rolls this update back.

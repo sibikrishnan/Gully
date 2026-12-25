@@ -71,6 +71,10 @@ describe('Team management', () => {
     await join(path, 1);
     await api(1, 'get', path).expect(200);
     await api(0, 'post', path + '/invitations').send({ user_id: ids[1] }).expect(409);
+    await api(1, 'patch', path).send({ name: 'Forbidden' }).expect(403);
+    await api(0, 'delete', path + '/members/' + ids[1]).expect(204);
+    await api(1, 'patch', path).send({ name: 'Hidden' }).expect(404);
+    await api(1, 'delete', path + '/members/' + ids[0]).expect(404);
   });
 
   it('filters public teams and paginates with numeric counts', async () => {
