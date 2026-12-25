@@ -51,37 +51,16 @@ describe('UserCascadeService - MVP Tests', () => {
         status: 'active',
       }).returning('*');
 
-      // Create teams table if not exists (for early development)
-      await db.schema.hasTable('teams').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('teams', (table) => {
-            table.increments('id').primary();
-            table.string('name', 100).notNullable();
-            table.integer('captain_id').notNullable();
-            table.timestamp('created_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
-      await db.schema.hasTable('team_members').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('team_members', (table) => {
-            table.increments('id').primary();
-            table.integer('team_id').notNullable();
-            table.integer('user_id').notNullable();
-            table.timestamp('joined_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
       // Create team with captain
       const [team1] = await db('teams').insert({
         name: 'Team Alpha',
+        sport_name: 'pickleball',
         captain_id: user2.id,
       }).returning('*');
 
       const [team2] = await db('teams').insert({
         name: 'Team Beta',
+        sport_name: 'pickleball',
         captain_id: user2.id,
       }).returning('*');
 
@@ -136,32 +115,10 @@ describe('UserCascadeService - MVP Tests', () => {
         status: 'active',
       }).returning('*');
 
-      // Ensure tables exist
-      await db.schema.hasTable('teams').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('teams', (table) => {
-            table.increments('id').primary();
-            table.string('name', 100).notNullable();
-            table.integer('captain_id').notNullable();
-            table.timestamp('created_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
-      await db.schema.hasTable('team_members').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('team_members', (table) => {
-            table.increments('id').primary();
-            table.integer('team_id').notNullable();
-            table.integer('user_id').notNullable();
-            table.timestamp('joined_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
       // Create team with captain as captain
       const [team] = await db('teams').insert({
         name: 'Team Gamma',
+        sport_name: 'pickleball',
         captain_id: captain.id,
       }).returning('*');
 
@@ -210,37 +167,16 @@ describe('UserCascadeService - MVP Tests', () => {
         status: 'active',
       }).returning('*');
 
-      // Ensure tables exist
-      await db.schema.hasTable('teams').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('teams', (table) => {
-            table.increments('id').primary();
-            table.string('name', 100).notNullable();
-            table.integer('captain_id').notNullable();
-            table.timestamp('created_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
-      await db.schema.hasTable('team_members').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('team_members', (table) => {
-            table.increments('id').primary();
-            table.integer('team_id').notNullable();
-            table.integer('user_id').notNullable();
-            table.timestamp('joined_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
       // Create two teams with same captain
       const [team1] = await db('teams').insert({
         name: 'Team Delta',
+        sport_name: 'pickleball',
         captain_id: captain.id,
       }).returning('*');
 
       const [team2] = await db('teams').insert({
         name: 'Team Epsilon',
+        sport_name: 'pickleball',
         captain_id: captain.id,
       }).returning('*');
 
@@ -371,32 +307,10 @@ describe('UserCascadeService - MVP Tests', () => {
         status: 'active',
       }).returning('*');
 
-      // Ensure tables exist
-      await db.schema.hasTable('teams').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('teams', (table) => {
-            table.increments('id').primary();
-            table.string('name', 100).notNullable();
-            table.integer('captain_id').notNullable();
-            table.timestamp('created_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
-      await db.schema.hasTable('team_members').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('team_members', (table) => {
-            table.increments('id').primary();
-            table.integer('team_id').notNullable();
-            table.integer('user_id').notNullable();
-            table.timestamp('joined_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
       // Create solo team (user is only member)
       const [soloTeam] = await db('teams').insert({
         name: 'Solo Team',
+        sport_name: 'pickleball',
         captain_id: soloUser.id,
       }).returning('*');
 
@@ -408,6 +322,7 @@ describe('UserCascadeService - MVP Tests', () => {
       // Create multi-member team
       const [multiTeam] = await db('teams').insert({
         name: 'Multi Team',
+        sport_name: 'pickleball',
         captain_id: otherUser.id,
       }).returning('*');
 
@@ -444,29 +359,6 @@ describe('UserCascadeService - MVP Tests', () => {
         skill_level: 'beginner',
         status: 'active',
       }).returning('*');
-
-      // Ensure tables exist
-      await db.schema.hasTable('teams').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('teams', (table) => {
-            table.increments('id').primary();
-            table.string('name', 100).notNullable();
-            table.integer('captain_id').notNullable();
-            table.timestamp('created_at').defaultTo(db.fn.now());
-          });
-        }
-      });
-
-      await db.schema.hasTable('team_members').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('team_members', (table) => {
-            table.increments('id').primary();
-            table.integer('team_id').notNullable();
-            table.integer('user_id').notNullable();
-            table.timestamp('joined_at').defaultTo(db.fn.now());
-          });
-        }
-      });
 
       // Act - should not throw error
       await expect(cascadeService.removeFromTeams(userWithNoTeams.id)).resolves.not.toThrow();

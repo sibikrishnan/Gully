@@ -16,6 +16,7 @@ import { configurePassport } from './shared/config/passport.config';
 // Import service routes
 import userRoutes from './services/user-service/routes/user.routes';
 import authRoutes from './services/user-service/routes/auth.routes';
+import teamRoutes from './services/team-service/routes/team.routes';
 
 // Load environment variables
 dotenv.config();
@@ -96,6 +97,7 @@ export function createApp(): Express {
   // Mount service routes
   app.use('/api/users', userRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/teams', teamRoutes);
 
   // 404 handler for unknown routes (must be after all other routes)
   app.use(notFoundHandler);
