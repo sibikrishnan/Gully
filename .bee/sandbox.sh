@@ -1,9 +1,20 @@
 # Coder Bee runs this once when a sandbox starts, from the project folder.
 # A local Postgres (trust auth, superuser "postgres") is already listening on localhost:5432.
 set -e
-psql -h localhost -U postgres -qc "CREATE ROLE gully_user LOGIN SUPERUSER PASSWORD 'gully_password'"
-createdb -h localhost -U postgres -O gully_user gully_dev
-createdb -h localhost -U postgres -O gully_user gully_test
-# The run's two sandboxes share this folder, so only one installs at a time.
-flock .git/bee-setup.lock sh -c 'cd services/backend
-  cmp -s package-lock.json node_modules/.bee-lock || { npm ci --no-audit --no-fund && cp package-lock.json node_modules/.bee-lock; }'
+
+# Safe to run again after a sandbox restart.
+query() { psql -h localhost -U postgres -tAc "$1"; }
+[ "$(query "SELECT 1 FROM pg_roles WHERE rolname = 'gully_user'")" = 1 ] ||
+  query "CREATE ROLE gully_user LOGIN SUPERUSER PASSWORD 'gully_password'"
+for db in gully_dev gully_test; do
+  [ "$(query "SELECT 1 FROM pg_database WHERE datname = '$db'")" = 1 ] || createdb -h localhost -U postgres -O gully_user "$db"
+done
+
+# Packages go one folder above the project. That folder is the sandbox's own disk, not the folder shared with the
+# Mac (installs there have come out with damaged files). Node, npm and npx search parent folders, so the project
+# and every builder's worktree under it find the same packages, and nothing needs copying.
+packages=$(dirname "$PWD")
+cp services/backend/package.json services/backend/package-lock.json "$packages"/
+cd "$packages"
+npm ci --no-audit --no-fund
+rm package.json package-lock.json  # or npm run from the project root would find them

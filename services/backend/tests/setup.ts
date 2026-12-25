@@ -11,8 +11,7 @@ jest.setTimeout(10000);
 
 // Global test lifecycle hooks
 beforeAll(async () => {
-  // Migrations should be run manually before tests: NODE_ENV=test npm run migrate:latest
-  // This avoids locking issues with multiple test files
+  // tests/global-setup.ts has already created and migrated this run's database
 });
 
 afterAll(async () => {
