@@ -78,6 +78,7 @@ export class TeamRepository {
 
   async transferCaptain(id: string, actor: number, target: number) {
     return db.transaction(async trx => {
+      await lockActiveUser(trx, target);
       await lockTeam(trx, id, actor);
       if (actor === target) throw new AppError('Already captain', 409);
       return changeCaptain(trx, id, target);

@@ -165,6 +165,16 @@ describe('Team management', () => {
     expect(members[0]).toMatchObject({ user_id: ids[0], role: 'captain' });
   });
 
+  it('restricts captain transfers and succession to active members', async () => {
+    const path = await create();
+    await join(path, 1);
+    await join(path, 2);
+    await db('users').where({ id: ids[1] }).update({ status: 'inactive' });
+    await api(0, 'post', path + '/captain').send({ user_id: ids[1] }).expect(404);
+    await api(0, 'delete', '/api/users/' + ids[0]).expect(204);
+    expect((await api(2, 'get', path)).body.data.team.captain_id).toBe(ids[2]);
+  });
+
   it('deletes an account with captaincies, membership and a pending invitation', async () => {
     const path = await create();
     await join(path, 2);

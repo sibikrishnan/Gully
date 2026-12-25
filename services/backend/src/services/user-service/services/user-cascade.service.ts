@@ -41,6 +41,7 @@ export class UserCascadeService {
     for (const team of teams) {
       if (team.captain_id !== userId) continue;
       const successor = await trx('team_members').where({ team_id: team.id })
+        .whereIn('user_id', trx('users').where({ status: 'active' }).select('id'))
         .whereNot({ user_id: userId }).orderBy(['joined_at', 'user_id']).first('user_id');
       if (successor) {
         await changeCaptain(trx, team.id, successor.user_id);
