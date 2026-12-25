@@ -20,8 +20,9 @@ export async function up(knex: Knex): Promise<void> {
 }
 
 export async function down(knex: Knex): Promise<void> {
-  // Acquire the ALTER TABLE lock before checking so a concurrent archive cannot slip through.
-  await knex.raw('LOCK TABLE teams IN ACCESS EXCLUSIVE MODE');
+  // Requests can touch these tables in either order. Fail fast on contention
+  // so rollback never waits for a request that needs one of our locks.
+  await knex.raw('LOCK TABLE teams, team_invitations IN ACCESS EXCLUSIVE MODE NOWAIT');
   // Dropping deleted_at would expose archived teams and could violate the old unique constraint.
   if (await knex('teams').whereNotNull('deleted_at').first('id')) {
     throw new Error('Resolve archived teams before rolling back team management');
