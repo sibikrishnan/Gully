@@ -336,7 +336,7 @@ describe('UserCascadeService - MVP Tests', () => {
 
       // Assert - verify solo team is deleted
       const deletedTeam = await db('teams').where({ id: soloTeam.id }).first();
-      expect(deletedTeam).toBeUndefined();
+      expect(deletedTeam.deleted_at).toBeInstanceOf(Date);
 
       // Verify multi-member team still exists
       const existingTeam = await db('teams').where({ id: multiTeam.id }).first();

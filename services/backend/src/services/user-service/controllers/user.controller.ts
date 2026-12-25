@@ -4,6 +4,7 @@
  */
 
 import { Response } from 'express';
+import db from '../../../shared/database/connection';
 import { AuthenticatedRequest } from '../../../shared/types/auth.types';
 import { UserRepository } from '../repositories/user.repository';
 import { stripNonUpdatableFields, updateUserSchema } from '../schemas/user.schema';
@@ -161,20 +162,13 @@ export async function deleteUserProfile(
       return;
     }
 
-    // Orchestrate deletion flow: cascade → cleanup → soft delete
-    // Step 1: Handle cascade effects (team removal, captain transfer, etc.)
-    await cascadeService.handleUserDeletionCascade(userId);
-
-    // Step 2: Cleanup sessions, tokens, cache
-    await cleanupService.cleanupUserSessions(userId);
-
-    // Step 3: Soft delete the user
-    const deleted = await userRepository.softDeleteUser(userId);
-
-    if (!deleted) {
-      res.status(500).json({ error: 'Failed to delete user' });
-      return;
-    }
+    await db.transaction(async trx => {
+      await cascadeService.handleUserDeletionCascade(userId, trx);
+      await cleanupService.cleanupUserSessions(userId);
+      if (!await userRepository.softDeleteUser(userId, trx)) {
+        throw new Error('Failed to delete user');
+      }
+    });
 
     // Success: return 204 No Content
     res.status(204).send();

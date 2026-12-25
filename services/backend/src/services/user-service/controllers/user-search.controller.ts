@@ -7,6 +7,7 @@ import { Request, Response } from 'express';
 import { UserSearchService } from '../services/user-search.service';
 import { SearchParams } from '../schemas/user-search.schema';
 import { SearchFilters } from '../repositories/user-search.repository';
+import { buildLinkHeader } from '../services/pagination.service';
 
 const searchService = new UserSearchService();
 
@@ -77,63 +78,4 @@ export async function searchUsers(
     console.error('Error in searchUsers:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
-}
-
-/**
- * Constructs an HTTP Link header for pagination with `next` and/or `prev` relations.
- *
- * Preserves current filter parameters from `params` (including repeated `sport` values)
- * and includes `limit` and `offset` for each generated link.
- *
- * @param baseUrl - Endpoint base URL (scheme, host, and path)
- * @param params - Validated query parameters to preserve in generated links
- * @param hasMore - Whether a `next` link should be included
- * @param currentOffset - Current offset value used to calculate `prev` and `next`
- * @param limit - Number of items per page included in generated links
- * @returns The formatted Link header value (e.g., `<...>; rel="next", <...>; rel="prev"`) or `null` if no links are needed
- */
-function buildLinkHeader(
-  baseUrl: string,
-  params: SearchParams,
-  hasMore: boolean,
-  currentOffset: number,
-  limit: number
-): string | null {
-  const links: string[] = [];
-
-  // Build query string helper
-  const buildQueryString = (offset: number): string => {
-    const queryParams = new URLSearchParams();
-
-    if (params.query) queryParams.set('query', params.query);
-    if (params.location_city) queryParams.set('location_city', params.location_city);
-    if (params.sport) {
-      if (Array.isArray(params.sport)) {
-        params.sport.forEach(s => queryParams.append('sport', s));
-      } else {
-        queryParams.set('sport', params.sport);
-      }
-    }
-    if (params.skill_level) queryParams.set('skill_level', params.skill_level);
-    queryParams.set('limit', limit.toString());
-    queryParams.set('offset', offset.toString());
-
-    return queryParams.toString();
-  };
-
-  // Add next link if more results exist
-  if (hasMore) {
-    const nextOffset = currentOffset + limit;
-    const nextQuery = buildQueryString(nextOffset);
-    links.push(`<${baseUrl}?${nextQuery}>; rel="next"`);
-  }
-
-  // Add previous link if not on first page
-  if (currentOffset > 0) {
-    const prevOffset = Math.max(0, currentOffset - limit);
-    const prevQuery = buildQueryString(prevOffset);
-    links.push(`<${baseUrl}?${prevQuery}>; rel="prev"`);
-  }
-
-  return links.length > 0 ? links.join(', ') : null;
 }

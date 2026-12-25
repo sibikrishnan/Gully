@@ -76,3 +76,31 @@ export class PaginationService {
     };
   }
 }
+
+/** Preserve validated filters, including repeated values, across pages. */
+export function buildLinkHeader(
+  baseUrl: string,
+  params: Record<string, string | string[] | number | undefined>,
+  hasMore: boolean,
+  currentOffset: number,
+  limit: number
+): string | null {
+  const links: string[] = [];
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || key === 'limit' || key === 'offset') continue;
+    for (const item of Array.isArray(value) ? value : [value]) {
+      query.append(key, String(item));
+    }
+  }
+  query.set('limit', String(limit));
+  if (hasMore) {
+    query.set('offset', String(currentOffset + limit));
+    links.push(`<${baseUrl}?${query}>; rel="next"`);
+  }
+  if (currentOffset > 0) {
+    query.set('offset', String(Math.max(0, currentOffset - limit)));
+    links.push(`<${baseUrl}?${query}>; rel="prev"`);
+  }
+  return links.length ? links.join(', ') : null;
+}
