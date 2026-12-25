@@ -13,7 +13,6 @@
     "migrate:status": "knex migrate:status --knexfile knexfile.ts",
     "seed:make": "knex seed:make --knexfile knexfile.ts -x ts",
     "seed:run": "knex seed:run --knexfile knexfile.ts",
-    "pretest": "NODE_ENV=test knex migrate:latest --knexfile knexfile.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
