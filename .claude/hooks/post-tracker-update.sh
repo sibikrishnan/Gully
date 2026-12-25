@@ -32,8 +32,6 @@ if [[ "$NEW_STRING" == *"completed"* ]]; then
   echo "   2. After merge: git checkout develop && git pull" >&2
   echo "   3. New task branch: git checkout -b feature/P{Phase}-{Component}-T{Task}" >&2
   echo "" >&2
-  echo "   ⚡ OPTIONAL: Run 'learning' skill to capture session patterns" >&2
-  echo "" >&2
 fi
 
 # Allow the write to proceed
