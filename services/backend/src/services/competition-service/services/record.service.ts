@@ -19,12 +19,12 @@ export async function record(id: string, userId: number) {
   for (const game of games) {
     const [winner, loser] = game.challenger_score > game.challenged_score
       ? sides(game) : sides(game).reverse();
-    const high = ratings.get(winner) ?? 1000;
-    const low = ratings.get(loser) ?? 1000;
-    const expected = 1 / (1 + 10 ** ((low - high) / 400));
+    const winnerRating = ratings.get(winner) ?? 1000;
+    const loserRating = ratings.get(loser) ?? 1000;
+    const expected = 1 / (1 + 10 ** ((loserRating - winnerRating) / 400));
     const change = Math.round(32 * (1 - expected));
-    ratings.set(winner, high + change);
-    ratings.set(loser, low - change);
+    ratings.set(winner, winnerRating + change);
+    ratings.set(loser, loserRating - change);
     if (winner === id) won++;
     if (loser === id) lost++;
   }

@@ -1,4 +1,6 @@
 import db from '../../../shared/database/connection';
+import { withdraw } from '../../competition-service/services/league.service';
+import { involving } from '../../competition-service/repositories/competition.repository';
 import { Knex } from 'knex';
 
 /**
@@ -12,19 +14,19 @@ export class UserCascadeService {
    * Orchestrates all cascade operations in proper order
    * @param userId - User ID to cascade delete
    */
-  async handleUserDeletionCascade(userId: number): Promise<void> {
+  async handleUserDeletionCascade(userId: number, connection: Knex = db): Promise<void> {
     if (!userId || userId <= 0) {
       throw new Error('Invalid user ID');
     }
 
     try {
       // Use transaction to ensure atomicity
-      await db.transaction(async (trx) => {
-        // Execute cascade operations in order
-        await this.cancelPendingChallenges(userId, trx);
+      await connection.transaction(async (trx) => {
+        // Wait for in-flight competition writes before changing ownership.
+        await trx.raw('LOCK TABLE teams IN SHARE ROW EXCLUSIVE MODE');
         await this.archiveUserStats(userId, trx);
-        await this.transferCaptaincy(userId, trx);
         await this.removeFromTeams(userId, trx);
+        await this.transferLeagues(userId, trx);
         await this.clearUserSports(userId, trx);
         await this.removeFromPickleballLeagues(userId, trx);
         await this.removeFromPaddleTournaments(userId, trx);
@@ -35,115 +37,44 @@ export class UserCascadeService {
     }
   }
 
-  /**
-   * Remove user from all teams
-   * If user is sole member, delete the team
-   * @param userId - User ID
-   * @param trx - Optional transaction
-   */
-  async removeFromTeams(userId: number, trx?: Knex.Transaction): Promise<void> {
-    const query = trx || db;
-
-    try {
-      // Get all teams the user is a member of
-      const userTeams = await query('team_members')
-        .select('team_id')
-        .where({ user_id: userId });
-
-      // For each team, check if user is sole member
-      for (const { team_id } of userTeams) {
-        const memberCount = await query('team_members')
-          .count('* as count')
-          .where({ team_id })
-          .first();
-
-        const count = parseInt(memberCount?.count as string || '0', 10);
-
-        if (count === 1) {
-          // User is sole member - delete the team
-          await query('teams').where({ id: team_id }).delete();
-        }
-      }
-
-      // Remove user from all teams
-      await query('team_members').where({ user_id: userId }).delete();
-    } catch (error: any) {
-      // If tables don't exist yet (early development), log but don't fail
-      if (error.code === '42P01') {
-        console.log('Team tables not yet created - skipping team removal');
-        return;
-      }
-      throw error;
-    }
+  async removeFromTeams(userId: number, connection: Knex = db): Promise<void> {
+    await connection.transaction(async trx => {
+      await this.transferCaptaincy(userId, trx);
+      await trx('team_members').where({ user_id: userId }).delete();
+    });
   }
 
-  /**
-   * Transfer captaincy if user is captain of any teams
-   * Assigns first available team member as new captain
-   * @param userId - User ID
-   * @param trx - Optional transaction
-   */
-  async transferCaptaincy(userId: number, trx?: Knex.Transaction): Promise<void> {
-    const query = trx || db;
-
-    try {
-      // Get all teams where user is captain
-      const captainTeams = await query('teams')
-        .select('id')
-        .where({ captain_id: userId });
-
-      // For each team, transfer captaincy
-      for (const team of captainTeams) {
-        // Find first team member who isn't the current captain
-        const newCaptain = await query('team_members')
-          .select('user_id')
-          .where({ team_id: team.id })
-          .whereNot({ user_id: userId })
-          .first();
-
-        if (newCaptain) {
-          // Transfer captaincy to new captain
-          await query('teams')
-            .update({ captain_id: newCaptain.user_id })
-            .where({ id: team.id });
+  async transferCaptaincy(userId: number, connection: Knex = db): Promise<void> {
+    await connection.transaction(async trx => {
+      const teams = await trx('teams').where({ captain_id: userId }).pluck('id');
+      for (const team_id of teams) {
+        const members = trx('team_members').where({ team_id });
+        const successor = await members.clone().whereNot({ user_id: userId })
+          .orderBy(['joined_at', 'user_id']).first();
+        await trx('teams').where({ id: team_id }).update({ captain_id: successor?.user_id ?? null });
+        await members.clone().where({ role: 'captain' }).update({ role: 'member' });
+        if (successor) {
+          await members.where({ id: successor.id }).update({ role: 'captain' });
+        } else {
+          // Keep the team as a historical opponent for record and rating replay.
+          await involving(trx('challenges'), [team_id]).whereIn('status', ['pending', 'accepted'])
+            .update({ status: 'cancelled' });
+          const leagues = await trx('league_teams').where({ team_id, withdrawn: false }).pluck('league_id');
+          for (const leagueId of leagues) await withdraw(trx, leagueId, team_id);
         }
-        // If no eligible replacement, the team will be deleted by removeFromTeams
       }
-    } catch (error: any) {
-      // If tables don't exist yet (early development), log but don't fail
-      if (error.code === '42P01') {
-        console.log('Team tables not yet created - skipping captain transfer');
-        return;
-      }
-      throw error;
-    }
+    });
   }
 
-  /**
-   * Cancel all pending challenges created by or involving the user
-   * @param userId - User ID
-   * @param trx - Optional transaction
-   */
-  async cancelPendingChallenges(userId: number, trx?: Knex.Transaction): Promise<void> {
-    const query = trx || db;
-
-    try {
-      // Cancel challenges where user is challenger
-      await query('challenges')
-        .update({ status: 'cancelled' })
-        .where({ challenger_id: userId, status: 'pending' });
-
-      // Cancel challenges where user is challenged
-      await query('challenges')
-        .update({ status: 'cancelled' })
-        .where({ challenged_id: userId, status: 'pending' });
-    } catch (error: any) {
-      // If tables don't exist yet (early development), log but don't fail
-      if (error.code === '42P01') {
-        console.log('Challenge tables not yet created - skipping challenge cancellation');
-        return;
-      }
-      throw error;
+  private async transferLeagues(userId: number, trx: Knex.Transaction) {
+    const leagues = await trx('leagues').where({ organiser_id: userId }).pluck('id');
+    for (const id of leagues) {
+      const first = await trx('league_teams as lt').join('teams as t', 't.id', 'lt.team_id')
+        .where({ 'lt.league_id': id, 'lt.withdrawn': false }).whereNotNull('t.captain_id')
+        .orderBy(['lt.joined_at', 'lt.id']).first('t.captain_id');
+      await trx('leagues').where({ id }).update(first
+        ? { organiser_id: first.captain_id }
+        : { organiser_id: null, status: 'cancelled' });
     }
   }
 

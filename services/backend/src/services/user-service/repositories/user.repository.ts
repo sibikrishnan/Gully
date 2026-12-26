@@ -1,3 +1,4 @@
+import { Knex } from 'knex';
 import db from '../../../shared/database/connection';
 import { User, UserWithSports, UserSport } from '../../../shared/types/auth.types';
 
@@ -103,7 +104,7 @@ export class UserRepository {
    * @param id - User ID (integer)
    * @returns true if user found and deleted/already deleted, false if user not found
    */
-  async softDeleteUser(id: number): Promise<boolean> {
+  async softDeleteUser(id: number, connection: Knex = db): Promise<boolean> {
     // Validate ID
     if (!id || id <= 0) {
       return false;
@@ -111,7 +112,7 @@ export class UserRepository {
 
     try {
       // Use transaction for atomic soft delete + audit
-      const result = await db.transaction(async (trx) => {
+      const result = await connection.transaction(async (trx) => {
         // Check if user exists
         const existingUser = await trx('users')
           .select('id', 'status')
