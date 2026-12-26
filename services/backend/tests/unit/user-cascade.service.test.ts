@@ -207,7 +207,7 @@ describe('UserCascadeService - MVP Tests', () => {
    * Verifies that all pending challenges are cancelled
    */
   describe('Test 3: Cancel pending challenges', () => {
-    it('should cancel all pending challenges where user is challenger or challenged', async () => {
+    it('should cancel all pending challenges for an empty team on either side', async () => {
       // Arrange
       const [challenger] = await db('users').insert({
         email: 'challenger@example.com',
@@ -236,40 +236,20 @@ describe('UserCascadeService - MVP Tests', () => {
         status: 'active',
       }).returning('*');
 
-      // Create challenges table if not exists
-      await db.schema.hasTable('challenges').then(async (exists) => {
-        if (!exists) {
-          await db.schema.createTable('challenges', (table) => {
-            table.increments('id').primary();
-            table.integer('challenger_id').notNullable();
-            table.integer('challenged_id').notNullable();
-            table.enu('status', ['pending', 'accepted', 'declined', 'cancelled']).defaultTo('pending');
-            table.timestamp('created_at').defaultTo(db.fn.now());
-          });
-        }
-      });
+      const [a, b, c] = await db('teams').insert([challenger, challenged, otherUser].map(user => ({
+        name: user.username, sport_name: 'pickleball', captain_id: user.id,
+      }))).returning('*');
+      await db('team_members').insert([a, b, c].map(team => ({
+        team_id: team.id, user_id: team.captain_id, role: 'captain',
+      })));
+      const proposed_at = new Date();
+      const [challenge1, challenge2, challenge3] = await db('challenges').insert([
+        { challenger_team_id: a.id, challenged_team_id: b.id, proposed_at },
+        { challenger_team_id: c.id, challenged_team_id: a.id, proposed_at },
+        { challenger_team_id: b.id, challenged_team_id: c.id, proposed_at, status: 'accepted' },
+      ]).returning('*');
 
-      // Create challenges
-      const [challenge1] = await db('challenges').insert({
-        challenger_id: challenger.id,
-        challenged_id: otherUser.id,
-        status: 'pending',
-      }).returning('*');
-
-      const [challenge2] = await db('challenges').insert({
-        challenger_id: otherUser.id,
-        challenged_id: challenger.id,
-        status: 'pending',
-      }).returning('*');
-
-      const [challenge3] = await db('challenges').insert({
-        challenger_id: challenged.id,
-        challenged_id: otherUser.id,
-        status: 'accepted', // Should NOT be cancelled
-      }).returning('*');
-
-      // Act - cancel pending challenges for challenger
-      await cascadeService.cancelPendingChallenges(challenger.id);
+      await cascadeService.handleUserDeletionCascade(challenger.id);
 
       // Assert - verify pending challenges are cancelled
       const updatedChallenge1 = await db('challenges').where({ id: challenge1.id }).first();
@@ -287,7 +267,7 @@ describe('UserCascadeService - MVP Tests', () => {
    * Verifies that when user is the sole team member, the team is deleted
    */
   describe('Test 4: Handle sole team member (delete team)', () => {
-    it('should delete team when user is the only member', async () => {
+    it('should retire team when user is the only member', async () => {
       // Arrange
       const [soloUser] = await db('users').insert({
         email: 'solo@example.com',
@@ -334,9 +314,9 @@ describe('UserCascadeService - MVP Tests', () => {
       // Act - remove solo user from teams
       await cascadeService.removeFromTeams(soloUser.id);
 
-      // Assert - verify solo team is deleted
-      const deletedTeam = await db('teams').where({ id: soloTeam.id }).first();
-      expect(deletedTeam).toBeUndefined();
+      // Assert - verify solo team has no captain
+      const retiredTeam = await db('teams').where({ id: soloTeam.id }).first();
+      expect(retiredTeam.captain_id).toBeNull();
 
       // Verify multi-member team still exists
       const existingTeam = await db('teams').where({ id: multiTeam.id }).first();
