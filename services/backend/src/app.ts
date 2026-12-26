@@ -18,6 +18,7 @@ import userRoutes from './services/user-service/routes/user.routes';
 import authRoutes from './services/user-service/routes/auth.routes';
 import teamRoutes from './services/team-service/routes/team.routes';
 import competitionRoutes from './services/competition-service/routes/competition.routes';
+import leagueRoutes from './services/competition-service/routes/league.routes';
 
 // Load environment variables
 dotenv.config();
@@ -100,6 +101,7 @@ export function createApp(): Express {
   app.use('/api/auth', authRoutes);
   app.use('/api/teams', teamRoutes);
   app.use('/api', competitionRoutes);
+  app.use('/api/leagues', leagueRoutes);
 
   // 404 handler for unknown routes (must be after all other routes)
   app.use(notFoundHandler);
