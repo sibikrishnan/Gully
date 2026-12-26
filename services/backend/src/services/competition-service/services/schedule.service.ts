@@ -1,5 +1,5 @@
 import { Knex } from 'knex';
-import { checkSlot, lockTeams, Pair } from '../repositories/competition.repository';
+import { check, checkSlot, lockTeams, Pair } from '../repositories/competition.repository';
 
 interface Fixture extends Pair {
   round: number;
@@ -9,7 +9,10 @@ interface Fixture extends Pair {
 }
 
 export async function schedule(trx: Knex.Transaction, leagueId: string, start: Date, teams: string[]) {
-  await lockTeams(trx, teams);
+  const participants = await lockTeams(trx, teams);
+  const captains = new Set(participants.map(team => team.captain_id));
+  check(!captains.has(null) && captains.size === teams.length, 409,
+    'Each team needs a distinct captain to confirm fixture scores');
   // Rotate all but the first team. An empty seat gives its opponent a bye.
   const seats: (string | null)[] = [...teams];
   if (seats.length % 2) seats.push(null);

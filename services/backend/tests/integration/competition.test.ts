@@ -234,3 +234,13 @@ it('prevents a single user from approving their own score after changing sides',
   await request(app).delete('/api/users/' + users[1]).auth(tokens[1], { type: 'bearer' }).expect(204);
   await post(0, path + '/result/confirm', {}, 403);
 });
+
+it('checks for shared captains at start after ownership changes', async () => {
+  const path = await league(4);
+  await db('team_members').insert({ team_id: teams[1], user_id: users[0] });
+  await request(app).delete('/api/users/' + users[1]).auth(tokens[1], { type: 'bearer' }).expect(204);
+  await post(4, path + '/start', {}, 409);
+  expect((await get(4, path + '/fixtures')).body.data).toEqual([]);
+  await post(0, path + '/withdraw', { team_id: teams[1] });
+  await post(4, path + '/start');
+});
